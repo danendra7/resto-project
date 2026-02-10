@@ -5,6 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\TableController;
+use App\Http\Controllers\FoodController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -17,7 +18,6 @@ Route::get('/', function () {
 
 Route::get('/', [TableController::class, 'index'])->name('tables.index');
 
-
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -29,11 +29,11 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'role:pelayan'])->group(function () {
-   // 
+    Route::resource('foods', FoodController::class)->except(['show']);
 });
 
 Route::middleware(['auth', 'role:kasir'])->group(function () {
-   //
+    //
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
