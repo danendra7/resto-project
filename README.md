@@ -29,17 +29,6 @@ Setelah menjalankan `migrate --seed`, kamu bisa login pakai:
     - Password: `password`
 ---
 
-## Requirement
-
-Pastikan environment kamu sudah siap:
-
-- PHP 8.2+
-- Composer
-- Node.js (disarankan LTS)
-- MySQL
-- Git
-
----
 
 ## Cara Install & Menjalankan (Fresh Clone)
 
@@ -71,19 +60,13 @@ npm install
 Ini akan membuat table + data awal (roles, user pelayan/kasir, meja, dll).
 
 php artisan migrate --seed
-Kalau kamu ingin reset total database:
 
-php artisan migrate:fresh --seed
 7) Jalankan server (2 terminal)
 Terminal A (Vite / Frontend):
 npm run dev
 
 Terminal B (Laravel):
 php artisan serve
-
-Akses aplikasi:
-
-Laravel: http://127.0.0.1:8000
 
 Catatan Penting
 Route & Hak Akses (Role)
