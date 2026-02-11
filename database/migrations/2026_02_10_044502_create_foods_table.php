@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('foods', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->unsignedInteger('price'); // simpan rupiah tanpa desimal
+            $table->unsignedInteger('price');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

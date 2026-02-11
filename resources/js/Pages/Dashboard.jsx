@@ -1,24 +1,32 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import React from "react";
+import { Head, Link } from "@inertiajs/react";
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 
-export default function Dashboard() {
+function StatCard({ title, value }) {
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="text-xl font-semibold leading-tight text-gray-800">
-                    Dashboard
-                </h2>
-            }
-        >
+        <div className="rounded-xl border bg-white p-4 shadow-sm">
+            <div className="text-sm text-gray-600">{title}</div>
+            <div className="mt-2 text-2xl font-semibold">{value}</div>
+        </div>
+    );
+}
+
+export default function Dashboard({
+    total_tables,
+    available_tables,
+    open_orders,
+    active_foods,
+}) {
+    return (
+        <AuthenticatedLayout header={<h2 className="text-xl font-semibold">Dashboard</h2>}>
             <Head title="Dashboard" />
 
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                        <div className="p-6 text-gray-900">
-                            You're logged in!
-                        </div>
-                    </div>
+            <div className="mx-auto max-w-6xl p-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard title="Total Meja" value={total_tables} />
+                    <StatCard title="Meja Available" value={available_tables} />
+                    <StatCard title="Order Open" value={open_orders} />
+                    <StatCard title="Menu Aktif" value={active_foods} />
                 </div>
             </div>
         </AuthenticatedLayout>

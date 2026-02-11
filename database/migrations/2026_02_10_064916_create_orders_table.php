@@ -28,6 +28,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique('open_table_id');
+            $table->index(['table_id', 'status']);
         });
     }
 

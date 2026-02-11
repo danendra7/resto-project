@@ -8,6 +8,10 @@ class Table extends Model
 {
     protected $fillable = ['number', 'status'];
 
+    protected $casts = [
+        'number' => 'integer',
+    ];
+
     public function orders()
     {
         return $this->hasMany(Order::class);

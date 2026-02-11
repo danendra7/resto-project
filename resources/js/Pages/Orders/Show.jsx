@@ -1,5 +1,6 @@
 import React from "react";
-import { Head, router, useForm, usePage } from "@inertiajs/react";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
+
 
 const rupiah = (n) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(n);
@@ -32,14 +33,26 @@ export default function Show({ order, foods }) {
             </div>
           </div>
 
-          {order.status === "open" && (
-            <button
-              onClick={() => router.post(`/orders/${order.id}/close`)}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+          <div className="flex gap-2">
+            <Link
+              href={`/orders/${order.id}/receipt`}
+              className="rounded-lg border bg-white px-4 py-2 text-sm font-medium text-gray-900"
+              target="_blank"
+              rel="noreferrer"
             >
-              Close Order
-            </button>
-          )}
+              Cetak Receipt
+            </Link>
+
+            {order.status === "open" && (
+              <button
+                onClick={() => router.post(`/orders/${order.id}/close`)}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white"
+              >
+                Close Order
+              </button>
+            )}
+          </div>
+
         </div>
 
         {flash?.success && (
@@ -123,14 +136,8 @@ export default function Show({ order, foods }) {
                   Tambah
                 </button>
               </form>
-            )}  
+            )}
           </div>
-        </div>
-
-        <div className="mt-6">
-          <a href="/" className="text-sm underline">
-            ← Kembali ke Meja
-          </a>
         </div>
       </div>
     </div>

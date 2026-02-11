@@ -5,7 +5,7 @@ import FoodForm from "./_Form";
 export default function Create() {
   const { data, setData, post, processing, errors } = useForm({
     name: "",
-    price: 0,
+    price: "",
     is_active: true,
   });
 

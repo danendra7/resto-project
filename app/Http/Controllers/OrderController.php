@@ -10,12 +10,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use App\Http\Requests\OpenOrderRequest;
+use App\Http\Requests\AddOrderItemRequest;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $status = $request->query('status'); // open / closed / null
+        $status = $request->query('status'); // open / closed
 
         $q = \App\Models\Order::query()
             ->with(['table:id,number'])
@@ -40,34 +43,43 @@ class OrderController extends Controller
     }
 
     // open order dari meja
-    public function open(Request $request)
+    public function open(OpenOrderRequest $request)
     {
-        $data = $request->validate([
-            'table_id' => ['required', 'exists:tables,id'],
-        ]);
+        $tableId = (int) $request->validated()['table_id'];
 
-        $table = Table::findOrFail($data['table_id']);
+        try {
+            $order = DB::transaction(function () use ($tableId) {
+                // lock row untuk hindari race
+                $table = Table::whereKey($tableId)->lockForUpdate()->firstOrFail();
 
-        if ($table->status !== 'available') {
-            return back()->with('error', 'Meja sedang digunakan.');
+                if ($table->status === 'occupied') {
+                    throw ValidationException::withMessages([
+                        'table_id' => 'Meja sedang occupied.',
+                    ]);
+                }
+
+                $order = Order::create([
+                    'table_id' => $table->id,
+                    'open_table_id' => $table->id,
+                    'opened_by' => Auth::id(),
+                    'status' => 'open',
+                    'opened_at' => now(),
+                ]);
+
+                $table->update(['status' => 'occupied']);
+
+                return $order;
+            });
+
+            return redirect()->route('orders.show', $order)->with('success', 'Order dibuka.');
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->with('error', 'Gagal membuka order. Coba lagi.');
         }
-
-        $order = DB::transaction(function () use ($table) {
-            $order = Order::create([
-                'table_id' => $table->id,
-                'open_table_id' => $table->id,
-                'opened_by' => Auth::id(),
-                'status' => 'open',
-                'opened_at' => now(),
-            ]);
-
-            $table->update(['status' => 'occupied']);
-
-            return $order;
-        });
-
-        return redirect()->route('orders.show', $order)->with('success', 'Order berhasil dibuka.');
     }
+
 
     // halaman detail order
     public function show(Order $order)
@@ -99,36 +111,40 @@ class OrderController extends Controller
     }
 
     // add item ke order (kalau food sudah ada, update qty)
-    public function addItem(Request $request, Order $order)
+    public function addItem(AddOrderItemRequest $request, Order $order)
     {
         if ($order->status !== 'open') {
             return back()->with('error', 'Order sudah ditutup.');
         }
 
-        $data = $request->validate([
-            'food_id' => ['required', 'exists:foods,id'],
-            'qty' => ['required', 'integer', 'min:1'],
-        ]);
+        $data = $request->validated();
 
-        $food = Food::findOrFail($data['food_id']);
+        $food = Food::whereKey($data['food_id'])
+            ->where('is_active', true)
+            ->first();
+
+        if (!$food) {
+            return back()->withErrors(['food_id' => 'Menu tidak aktif / tidak ditemukan.']);
+        }
 
         DB::transaction(function () use ($order, $food, $data) {
-            $item = OrderItem::where('order_id', $order->id)
-                ->where('food_id', $food->id)
-                ->first();
+            $qty = (int) $data['qty'];
+
+            $item = $order->items()->where('food_id', $food->id)->first();
 
             if ($item) {
-                $item->qty += (int) $data['qty'];
-                $item->price = (int) $food->price;
-                $item->subtotal = $item->qty * $item->price;
-                $item->save();
+                $newQty = $item->qty + $qty;
+
+                $item->update([
+                    'qty' => $newQty,
+                    'subtotal' => $newQty * $item->price,
+                ]);
             } else {
-                OrderItem::create([
-                    'order_id' => $order->id,
+                $order->items()->create([
                     'food_id' => $food->id,
-                    'qty' => (int) $data['qty'],
-                    'price' => (int) $food->price,
-                    'subtotal' => (int) $data['qty'] * (int) $food->price,
+                    'qty' => $qty,
+                    'price' => $food->price,
+                    'subtotal' => $qty * $food->price,
                 ]);
             }
         });
@@ -136,11 +152,12 @@ class OrderController extends Controller
         return back()->with('success', 'Item ditambahkan.');
     }
 
+
     // close order
     public function close(Order $order)
     {
-        if ($order->status !== 'open') {
-            return back()->with('error', 'Order sudah ditutup.');
+        if ($order->status === 'closed') {
+            return redirect()->route('orders.show', $order)->with('success', 'Order sudah ditutup.');
         }
 
         DB::transaction(function () use ($order) {

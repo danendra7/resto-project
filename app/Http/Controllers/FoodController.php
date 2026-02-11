@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Food;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Requests\StoreFoodRequest;
+use App\Http\Requests\UpdateFoodRequest;
 
 class FoodController extends Controller
 {
@@ -22,17 +24,10 @@ class FoodController extends Controller
         return Inertia::render('Foods/Create');
     }
 
-    public function store(Request $request)
+    public function store(StoreFoodRequest $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'price' => ['required', 'integer', 'min:0'],
-            'is_active' => ['required', 'boolean'],
-        ]);
-
-        Food::create($data);
-
-        return redirect()->route('foods.index')->with('success', 'Makanan berhasil ditambahkan.');
+        Food::create($request->validated());
+        return redirect()->route('foods.index')->with('success', 'Menu dibuat.');
     }
 
     public function edit(Food $food)
@@ -42,17 +37,10 @@ class FoodController extends Controller
         ]);
     }
 
-    public function update(Request $request, Food $food)
+    public function update(UpdateFoodRequest $request, Food $food)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'price' => ['required', 'integer', 'min:0'],
-            'is_active' => ['required', 'boolean'],
-        ]);
-
-        $food->update($data);
-
-        return redirect()->route('foods.index')->with('success', 'Makanan berhasil diupdate.');
+        $food->update($request->validated());
+        return redirect()->route('foods.index')->with('success', 'Menu diupdate.');
     }
 
     public function destroy(Food $food)

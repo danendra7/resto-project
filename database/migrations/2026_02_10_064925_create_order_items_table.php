@@ -18,12 +18,12 @@ return new class extends Migration
             $table->foreignId('food_id')->constrained('foods')->restrictOnDelete();
 
             $table->unsignedInteger('qty');
-            $table->unsignedInteger('price');    // snapshot harga saat order
-            $table->unsignedInteger('subtotal'); // qty * price
+            $table->unsignedInteger('price');    
+            $table->unsignedInteger('subtotal'); 
 
             $table->timestamps();
 
-            $table->unique(['order_id', 'food_id']); // biar update qty kalau item sama
+            $table->unique(['order_id', 'food_id']);
         });
     }
 

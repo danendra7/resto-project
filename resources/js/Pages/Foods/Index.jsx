@@ -1,4 +1,5 @@
 import React from "react";
+import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head, Link, router, usePage } from "@inertiajs/react";
 
 const rupiah = (n) =>
@@ -13,7 +14,9 @@ export default function Index({ foods }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <AuthenticatedLayout
+      header={<h2 className="text-xl font-semibold leading-tight text-gray-800">Master Makanan</h2>}
+    >
       <Head title="Master Makanan" />
 
       <div className="mx-auto max-w-5xl p-6">
@@ -21,7 +24,7 @@ export default function Index({ foods }) {
           <h1 className="text-2xl font-semibold">Master Makanan</h1>
           <Link
             href={route("foods.create")}
-            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white"
+            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
           >
             + Tambah
           </Link>
@@ -30,6 +33,11 @@ export default function Index({ foods }) {
         {flash?.success && (
           <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
             {flash.success}
+          </div>
+        )}
+        {flash?.error && (
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            {flash.error}
           </div>
         )}
 
@@ -62,13 +70,14 @@ export default function Index({ foods }) {
                   <td className="p-3 text-right">
                     <Link
                       href={route("foods.edit", f.id)}
-                      className="mr-3 text-sm font-medium text-blue-700"
+                      className="mr-3 text-sm font-medium text-blue-700 hover:underline"
                     >
                       Edit
                     </Link>
                     <button
+                      type="button"
                       onClick={() => onDelete(f.id)}
-                      className="text-sm font-medium text-red-700"
+                      className="text-sm font-medium text-red-700 hover:underline"
                     >
                       Hapus
                     </button>
@@ -77,7 +86,7 @@ export default function Index({ foods }) {
               ))}
               {foods.length === 0 && (
                 <tr>
-                  <td className="p-6 text-center text-gray-500" colSpan="4">
+                  <td className="p-6 text-center text-gray-500" colSpan={4}>
                     Belum ada data.
                   </td>
                 </tr>
@@ -85,13 +94,7 @@ export default function Index({ foods }) {
             </tbody>
           </table>
         </div>
-
-        <div className="mt-6">
-          <Link href={route("tables.index")} className="text-sm text-gray-700 underline">
-            ← Kembali ke Meja
-          </Link>
-        </div>
       </div>
-    </div>
+    </AuthenticatedLayout>
   );
 }

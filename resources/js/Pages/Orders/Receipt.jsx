@@ -6,8 +6,7 @@ const rupiah = (n) =>
 
 export default function Receipt({ order }) {
     useEffect(() => {
-        // optional auto print:
-        // window.print();
+        window.print();
     }, []);
 
     return (

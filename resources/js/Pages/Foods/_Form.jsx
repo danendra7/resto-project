@@ -1,6 +1,13 @@
 import React from "react";
 
-export default function FoodForm({ data, setData, errors, processing, onSubmit, submitLabel }) {
+export default function FoodForm({
+  data,
+  setData,
+  errors,
+  processing,
+  onSubmit,
+  submitLabel,
+}) {
   return (
     <form onSubmit={onSubmit} className="mt-6 space-y-4">
       <div>
@@ -10,7 +17,9 @@ export default function FoodForm({ data, setData, errors, processing, onSubmit, 
           value={data.name}
           onChange={(e) => setData("name", e.target.value)}
         />
-        {errors.name && <div className="mt-1 text-xs text-red-600">{errors.name}</div>}
+        {errors.name && (
+          <div className="mt-1 text-xs text-red-600">{errors.name}</div>
+        )}
       </div>
 
       <div>
@@ -18,10 +27,18 @@ export default function FoodForm({ data, setData, errors, processing, onSubmit, 
         <input
           type="number"
           className="mt-1 w-full rounded-lg border p-2"
-          value={data.price}
-          onChange={(e) => setData("price", e.target.value)}
+          value={data.price ?? ""}                 
+          placeholder="contoh: 10000"              
+          onChange={(e) =>
+            setData(
+              "price",
+              e.target.value === "" ? "" : Number(e.target.value)
+            )
+          }
         />
-        {errors.price && <div className="mt-1 text-xs text-red-600">{errors.price}</div>}
+        {errors.price && (
+          <div className="mt-1 text-xs text-red-600">{errors.price}</div>
+        )}
       </div>
 
       <div>
@@ -34,7 +51,9 @@ export default function FoodForm({ data, setData, errors, processing, onSubmit, 
           <option value="1">Active</option>
           <option value="0">Inactive</option>
         </select>
-        {errors.is_active && <div className="mt-1 text-xs text-red-600">{errors.is_active}</div>}
+        {errors.is_active && (
+          <div className="mt-1 text-xs text-red-600">{errors.is_active}</div>
+        )}
       </div>
 
       <button

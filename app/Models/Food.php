@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Food extends Model
 {
-    protected $table = 'foods'; 
+    protected $table = 'foods';
     protected $fillable = [
         'name',
         'price',
@@ -14,6 +14,7 @@ class Food extends Model
     ];
 
     protected $casts = [
+        'price' => 'integer',
         'is_active' => 'boolean',
     ];
 }
