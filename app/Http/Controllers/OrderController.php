@@ -55,6 +55,7 @@ class OrderController extends Controller
         $order = DB::transaction(function () use ($table) {
             $order = Order::create([
                 'table_id' => $table->id,
+                'open_table_id' => $table->id,
                 'opened_by' => Auth::id(),
                 'status' => 'open',
                 'opened_at' => now(),
@@ -147,11 +148,36 @@ class OrderController extends Controller
                 'status' => 'closed',
                 'closed_by' => Auth::id(),
                 'closed_at' => now(),
+                'open_table_id' => null,
             ]);
 
             $order->table()->update(['status' => 'available']);
         });
 
         return redirect()->route('tables.index')->with('success', 'Order ditutup.');
+    }
+
+    public function receipt(\App\Models\Order $order)
+    {
+        $order->load(['table:id,number', 'items.food:id,name']);
+
+        $items = $order->items->map(fn($it) => [
+            'food_name' => $it->food->name,
+            'qty' => $it->qty,
+            'price' => $it->price,
+            'subtotal' => $it->subtotal,
+        ]);
+
+        return Inertia::render('Orders/Receipt', [
+            'order' => [
+                'id' => $order->id,
+                'status' => $order->status,
+                'table_number' => $order->table->number,
+                'opened_at' => $order->opened_at?->toISOString(),
+                'closed_at' => $order->closed_at?->toISOString(),
+                'items' => $items,
+                'total' => (int) $order->items->sum('subtotal'),
+            ],
+        ]);
     }
 }

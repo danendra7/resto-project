@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('table_id')->constrained('tables')->cascadeOnDelete();
+
+            $table->unsignedBigInteger('open_table_id')->nullable();
+
             $table->foreignId('opened_by')->constrained('users')->cascadeOnDelete();
             $table->foreignId('closed_by')->nullable()->constrained('users')->nullOnDelete();
 
@@ -24,11 +27,10 @@ return new class extends Migration
 
             $table->timestamps();
 
-            // 1 meja cuma boleh punya 1 order yang statusnya open
-            $table->unique(['table_id', 'status']);
+            $table->unique('open_table_id');
         });
     }
-    
+
     /**
      * Reverse the migrations.
      */

@@ -7,8 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class Order extends Model
 {
     protected $fillable = [
-        'table_id', 'opened_by', 'closed_by', 'status', 'opened_at', 'closed_at',
+        'table_id',
+        'open_table_id',
+        'opened_by',
+        'closed_by',
+        'status',
+        'opened_at',
+        'closed_at',
     ];
+
 
     protected $casts = [
         'opened_at' => 'datetime',
