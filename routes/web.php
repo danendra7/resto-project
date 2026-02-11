@@ -39,6 +39,7 @@ Route::middleware(['auth', 'role:kasir|pelayan'])->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/close', [OrderController::class, 'close'])->name('orders.close');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
 });
 
 require __DIR__ . '/auth.php';
