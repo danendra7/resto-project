@@ -49,7 +49,7 @@ Pastikan environment kamu sudah siap:
 git clone <URL_REPO_KAMU>
 cd resto-manage
 
-2) Install dependency backend
+### 2) Install dependency backend
 composer install
 
 3) Copy env dan generate APP_KEY
