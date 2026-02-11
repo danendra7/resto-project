@@ -36,20 +36,17 @@ Pastikan environment kamu sudah siap:
 - PHP 8.2+
 - Composer
 - Node.js (disarankan LTS)
-- MySQL / MariaDB (atau DB lain sesuai `.env`)
+- MySQL
 - Git
 
 ---
 
 ## Cara Install & Menjalankan (Fresh Clone)
 
-### 1) Clone repo
-
-```bash
-git clone <URL_REPO_KAMU>
+1) Clone repo
 cd resto-manage
 
-### 2) Install dependency backend
+2) Install dependency backend
 composer install
 
 3) Copy env dan generate APP_KEY
@@ -79,11 +76,11 @@ Kalau kamu ingin reset total database:
 php artisan migrate:fresh --seed
 7) Jalankan server (2 terminal)
 Terminal A (Vite / Frontend):
-
 npm run dev
-Terminal B (Laravel):
 
+Terminal B (Laravel):
 php artisan serve
+
 Akses aplikasi:
 
 Laravel: http://127.0.0.1:8000
